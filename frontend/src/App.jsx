@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { PlusCircle, Trash2, Edit3, LogIn, TrendingUp, TrendingDown, Wallet, Download, PieChart, LogOut, Menu, X } from 'lucide-react';
@@ -12,7 +11,7 @@ const App = () => {
   const [transactions, setTransactions] = useState([]);
   const [isAdmin, setIsAdmin] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [isMenuOpen, setIsMenuOpen] = useState(false); // Mobile menu state
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [formData, setFormData] = useState({
     amount: '',
     type: 'received',
@@ -76,6 +75,55 @@ const App = () => {
   const totalSpent = transactions.filter(t => t.type === 'spent').reduce((a, b) => a + b.amount, 0);
   const balance = totalReceived - totalSpent;
 
+  // --- NEW PDF GENERATION LOGIC ---
+  const generatePDF = () => {
+    const doc = new jsPDF();
+    
+    // Add Title
+    doc.setFontSize(20);
+    doc.setTextColor(40);
+    doc.text("WealthTrack Financial Report", 14, 22);
+    
+    // Add Summary Information
+    doc.setFontSize(11);
+    doc.setTextColor(100);
+    doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 30);
+    
+    doc.setTextColor(0);
+    doc.setFontSize(12);
+    doc.text(`Total Income: Rs ${totalReceived.toLocaleString()}`, 14, 40);
+    doc.text(`Total Expense: Rs ${totalSpent.toLocaleString()}`, 14, 46);
+    doc.text(`Current Balance: Rs ${balance.toLocaleString()}`, 14, 52);
+
+    // Prepare Table Data
+    const tableColumn = ["Date", "Description", "Type", "Amount (Rs)"];
+    const tableRows = [];
+
+    transactions.forEach(transaction => {
+      const transactionData = [
+        new Date(transaction.date).toLocaleDateString(),
+        transaction.description || 'General Transaction',
+        transaction.type.toUpperCase(),
+        transaction.amount.toLocaleString(),
+      ];
+      tableRows.push(transactionData);
+    });
+
+    // Generate Table using autoTable
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      startY: 60,
+      theme: 'striped',
+      headStyles: { fillColor: [99, 102, 241] }, // Matches your Indigo-500 theme
+      styles: { fontSize: 10, cellPadding: 3 },
+      alternateRowStyles: { fillColor: [241, 245, 249] } // Slate-100
+    });
+
+    // Save the PDF
+    doc.save(`WealthTrack_Report_${new Date().toISOString().split('T')[0]}.pdf`);
+  };
+
   return (
     <div className="min-h-screen bg-[#0f172a] text-slate-200 font-sans pb-10">
       
@@ -98,8 +146,9 @@ const App = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-4">
+            {/* UPDATED BUTTON HERE */}
             <button 
-              onClick={() => { /* PDF Logic */ }} 
+              onClick={generatePDF} 
               className="p-2 sm:px-4 sm:py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-sm font-bold flex items-center gap-2 transition-all border border-slate-700"
             >
               <Download size={18} />
@@ -227,8 +276,8 @@ const App = () => {
           background: #0f172a;
         }
         @media (max-width: 400px) {
-          .xs\:hidden { display: none; }
-          .xs\:block { display: block; }
+          .xs\\:hidden { display: none; }
+          .xs\\:block { display: block; }
         }
       `}</style>
     </div>
