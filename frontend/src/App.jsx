@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { PlusCircle, Trash2, Edit3, LogIn, TrendingUp, TrendingDown, Wallet, Download, PieChart, LogOut, Menu, X } from 'lucide-react';
@@ -5,7 +6,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { motion, AnimatePresence } from "framer-motion";
 
-const API_URL = "https://money-tracker-ul9x.onrender.com/api/transactions";
+const API_URL = `${import.meta.env.VITE_API_URL}/api/transactions`;
 
 const App = () => {
   const [transactions, setTransactions] = useState([]);
