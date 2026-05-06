@@ -5,7 +5,7 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { motion, AnimatePresence } from "framer-motion";
 
-const API_URL = "http://localhost:5000/api/transactions";
+const API_URL = "https://money-tracker-ul9x.onrender.com/api/transactions";
 
 const App = () => {
   const [transactions, setTransactions] = useState([]);
